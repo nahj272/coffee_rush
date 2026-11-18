@@ -14,6 +14,12 @@ const DISLIKE = `<img class="hand" src="${UI}dislike.svg" alt="">`;
 // 짧게 쓰려고 만든 도우미: id로 요소 찾기
 const $ = (id) => document.getElementById(id);
 
+// 사람이 쓴 글(닉네임)을 innerHTML에 넣을 때: < > 같은 글자도 글자 그대로 보이게
+// (설정 창 settings.js도 같이 씀)
+function esc(text) {
+  return text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+}
+
 // 재료 아이콘 <img> 한 개
 function icon(key) {
   const item = ITEMS[key];
@@ -513,7 +519,7 @@ function drawResult() {
 
   const me = game.me;
   const ai = game.ai;
-  const myName = nickname ? `${nickname} 바리스타` : '나';
+  const myName = nickname ? `${esc(nickname)} 바리스타` : '나';   // innerHTML에 들어가서 esc
   const win = winner();
 
   // 맨 위 큰 글자
@@ -580,7 +586,7 @@ function drawTable() {
   $('gameMain').hidden = game.table;
   if (!game.table) return;
 
-  const myName = nickname ? `${nickname} 바리스타` : '나';
+  const myName = nickname ? `${esc(nickname)} 바리스타` : '나';   // innerHTML에 들어가서 esc
   $('seatMe').innerHTML = seatHTML(game.me, myName, true);
   $('table').classList.toggle('cupping', game.setup);   // 휴대폰: 재료 담을 때만 컵, 그 밖에는 내 주문
   $('seatAi').innerHTML = seatHTML(game.ai, 'AI 바리스타', false);

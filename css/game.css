@@ -259,12 +259,6 @@ button
  color: #fff;
  animation: none;}
 
-/* 노트북: 카드가 작아지면 아이콘 · 글자도 작게 */
-@media (max-height: 720px)
-{
- .tile { font-size: 10px; gap: 1px; }
- .tile img { width: 20px; height: 20px; }
-}
 
 /* ----- 주문 1~4단 ----- */
 .rows
@@ -1095,11 +1089,6 @@ button
  grid-template-columns: var(--seat) 1fr var(--seat);
  gap: 24px;}
 
-/* 노트북 가로(1400px 이하): 개인 판을 조금 좁게 → 재료판 · 재료 토큰이 더 커짐 */
-@media (min-width: 1025px) and (max-width: 1400px)
-{
- .tgrid { --seat: 310px; }
-}
 
 /* ----- 한 사람 자리 ----- */
 .seat
@@ -1469,47 +1458,6 @@ button
 .result-btns
 {display: flex;
  gap: 10px;}
-
-/* =========================================
-   세로가 짧은 화면 (노트북 1366×768 등)
-   ========================================= */
-@media (max-height: 820px)
-{
- .glass { height: 84px; }            /* 컵 조금 낮게 */
- .orders .glass { height: 58px; }    /* 왼쪽 컵은 더 낮게 → 주문 칸이 넓어짐 */
- .orders .fill img { width: 20px; height: 20px; }   /* 낮은 컵에 맞춰 재료도 작게 */
- .orders .cups-head { margin-top: 6px; padding-top: 4px; }
- .card { padding: 4px 7px; }
- .panel { padding: 12px 14px; }
-}
-
-/* 노트북 화면 (세로가 짧을 때): 전체를 조금 더 작게 */
-@media (max-height: 720px)
-{
- .top { padding: 8px 24px; }
- .brand img { width: 34px; height: 34px; }
- .game { gap: 16px; padding: 2px 24px 12px; }
- .orders .glass { height: 48px; }
- .orders .fill img { width: 17px; height: 17px; }
- .glass { height: 72px; }
- .orders .cups-head { margin-top: 4px; padding-top: 2px; }
- .piles { margin-top: 6px; }
- .done-box, .trash { padding: 6px 8px; }
-
- /* 세팅 화면: 오른쪽 칸을 조금 좁게 · 토큰 작게 */
- .table { padding: 2px 24px 12px; }
- .tgrid { --below: 190px; --side: clamp(150px, calc(var(--board) / 2 - 32px), 280px); }   /* 오른쪽 칸은 150px까지 좁아질 수 있음 */
- .mid { row-gap: 8px; }
- .mid .band { padding: 8px 14px; }
- .mid .band b { font-size: 15px; }
- .supply { padding: 8px; }
- .trays { gap: 6px; }
- .tray-box { gap: 4px; padding: 4px; }
- .tray { gap: 2px; padding: 3px; }
- .start-row .btn { height: 52px; }
- .seat { padding: 10px; gap: 6px; }
- .seat .glass { height: 54px; }
-}
 
 
 /* =========================================
@@ -1921,21 +1869,6 @@ button
  60%, 90% { background: #5BB74A; color: #fff; }
  100% { background: #4A3426; color: #EAD9C0; }}
 
-/* 노트북 화면: 게임 방법 창도 조금 작게 */
-@media (max-height: 720px)
-{
- .help-card { padding: 18px 22px 20px; }
- .help-head { margin-bottom: 10px; }
- .help-grid { gap: 10px; }
- .help-box { padding: 10px; }
- .demo { zoom: 0.8; }   /* 움직이는 그림을 통째로 작게 */
- .help-box p, .help-box ul { font-size: 13px; }
-}
-
-/* 움직임을 줄이고 싶은 사람은 그림을 멈춤 */
-@media (prefers-reduced-motion: reduce)
-{.demo * { animation: none !important; opacity: 1 !important; }}
-
 
 /* "게임 시작" 버튼은 커피러시 로고 글꼴로 통일 */
 #startBtn
@@ -1955,90 +1888,6 @@ button
  overflow-y: auto;
  margin-bottom: 0;}
 
-
-/* PC (모든 크기): 글자 단계 줄(1 이동 · 2 담기 · 3 차례 끝내기) 대신 안내 칸 위 얇은 상태줄 + 제목 앞 번호
-   (글 없이 줄로만 · 전에는 노트북에서만 → 2026-10-29 모든 PC 크기로) */
-@media (min-width: 1025px)
-{
- .center { grid-template-rows: auto minmax(0, 1fr); }
- .center .steps { display: none; }
-
- .panel { position: relative; padding-top: 20px; }
- .bar { position: absolute; top: 8px; left: 16px; right: 16px; display: flex; gap: 4px; }
- .bar span { flex: 1; height: 4px; border-radius: 2px; background: rgba(0, 0, 0, 0.08); }
- .bar span.on { background: var(--pawn-me); }
- .bar.ai span.on { background: var(--pawn-ai); }
-
- .panel-title i
- {display: inline-grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  margin-right: 8px;
-  border-radius: 50%;
-  background: var(--pawn-me);
-  color: #fff;
-  font-style: normal;
-  font-size: 12px;
-  vertical-align: 2px;}
-}
-
-/* 노트북 (세로가 짧을 때): 안내 칸 낮게 → 재료판이 커짐 */
-@media (min-width: 1025px) and (max-height: 820px)
-{
- .center { gap: 8px; }
-
- .panel { padding: 16px 14px 10px; }
-
- .panel-title { font-size: 17px; margin-bottom: 0; }
-
- .panel-text { line-height: 1.4; margin-bottom: 6px; }
- .up { padding: 6px 10px; margin-bottom: 6px; }
- .up-btn { padding: 6px 10px; }
- .hint { margin-top: 8px; padding: 7px 12px; }
- .pick { padding: 5px 0 4px; }
- .pick img { width: 22px; height: 22px; }
-}
-
-/* =========================================
-   PC: 재료판을 크게 (2026-11-10)
-   - 안내 칸: 버튼은 오른쪽 세로 3줄 · 받은 재료는 이미지 아래 이름 (11-15 되돌림)
-   - 양옆 판: 위 점수 줄과 겹치는 정보 · 처음에만 필요한 설명은 숨김
-   ========================================= */
-@media (min-width: 1025px)
-{
- /* 안내 칸: 안내(왼쪽) + 버튼 세로 3줄(오른쪽, 안내 칸 높이에 맞춤) — 2026-11-15 다시 세로로 */
- .panel { column-gap: 16px; overflow: hidden; }
- .panel-title { align-self: auto; }
-
- .actions
- {justify-content: stretch;
-  flex-wrap: nowrap;}
- .actions .btn,
- .actions .btn.main { flex: 1; min-height: 30px; padding: 0 8px; white-space: nowrap; }
- .actions .rush { flex: none; }
-
- /* AI 차례: 버튼이 없으니 기록을 넓게 · 제목 아래 기록만 남은 높이 안에서 스크롤 */
- .panel.fix { grid-template-columns: 1fr; }
-
- /* 내 판: 싫어요 상자는 맨 위 "싫어요 n/5"와 같아서 숨김 → 처리한 주문(업그레이드에 씀)만 한 줄로 */
- .orders.me .box-head small { display: none; }     /* "매 차례 한 단씩 ↓" */
- .orders.me .trash { display: none; }
- .orders.me .piles { grid-template-columns: 1fr; }
-
- /* AI 판: 좋아요 · 싫어요 더미는 제목 옆 "러시 · 좋아요 · 싫어요"와 같아서 숨김 */
- .orders.ai .piles { display: none; }
- .orders.ai .card em { display: none; }   /* 좁은 AI 판: 스페셜은 노란 왼쪽 띠로 알 수 있음 */
-}
-
-/* 안내 칸 높이 (PC): 화면 크기마다 내용이 가장 많은 상태를 재서 맞춘 값 */
-/* 가장 높은 상태는 "2 재료 담기" · 가운데가 좁을수록 글이 줄바꿈되어 높아짐 */
-@media (min-width: 1025px) { .panel { height: 184px; } }
-@media (min-width: 1025px) and (max-height: 820px) { .panel { height: 163px; } }
-@media (min-width: 1025px) and (max-width: 1279px) { .panel { height: 240px; } }
-@media (min-width: 1025px) and (max-width: 1279px) and (max-height: 820px) { .panel { height: 216px; } }
-@media (min-width: 1025px) and (max-width: 1099px) { .panel { height: 268px; } }
-@media (min-width: 1025px) and (max-width: 1099px) and (max-height: 820px) { .panel { height: 233px; } }
 
 /* =========================================
    좋아요 · 싫어요 손 아이콘 (logo/아이콘/like · dislike)
@@ -2134,15 +1983,6 @@ button
 /* 컵 안 재료 크기: 그림 · 화면 높이에 맞춰 작게 */
 .d-cup .fill { --ing: 20px; }
 
-@media (max-height: 820px)
-{
- .orders .fill { --ing: 20px; }
-}
-
-@media (max-height: 720px)
-{
- .orders .fill { --ing: 17px; }
-}
 
 /* 설정에서 "내 말 색: 파랑"을 고르면 (<html class="blue">) 나 파랑 · AI 빨강
    말뿐 아니라 나 · AI를 나타내는 색이 모두 바뀜 (차례 표시 · 판 강조 · 지나온 칸 · 단계 · 결과 · 점수표) */
@@ -2522,16 +2362,6 @@ small.g-wait
 .result-login .g-btn
 {max-width: 280px;}
 
-/* 노트북 (세로가 짧을 때): 설정 창 여백을 줄여 한 화면에 */
-@media (max-height: 720px)
-{
- .set-card { padding: 16px 20px 18px; }
- .set-head { margin-bottom: 10px; }
- #setBody { gap: 8px; }
- .set-box { padding: 10px 12px; }
- .rec div { padding: 6px 4px; }
- .rec b { font-size: 18px; }
-}
 
 /* =========================================
    "내 컵" 줄 끝: 내 말 2개 (움직일 말 고르기)
@@ -2752,6 +2582,170 @@ small.g-wait
 
 .tut-btns .open
 {font-size: 26px;}
+
+
+/* =========================================================
+   화면 크기별 조정 (PC · 노트북)
+   위의 기본 모양을 화면 크기에 맞게 바꾸는 곳은 모두 여기 모음
+   ※ 순서가 중요함: 아래에 있는 것이 위의 것을 덮어씀
+     1 노트북 가로(1400px 이하) → 2 세로 820px 이하 → 3 세로 720px 이하
+     → 4 PC(가로 1025px 이상) → 5 PC + 세로 820px 이하 → 6 안내 칸 높이
+     (휴대폰 · 태블릿은 맨 아래 따로)
+   ========================================================= */
+
+/* ----- 1 노트북 가로(1400px 이하): 개인 판을 조금 좁게 → 재료판 · 재료 토큰이 더 커짐 ----- */
+@media (min-width: 1025px) and (max-width: 1400px)
+{
+ .tgrid { --seat: 310px; }
+}
+
+/* ----- 2 세로가 짧은 화면 (노트북 1366×768 등) ----- */
+@media (max-height: 820px)
+{
+ .glass { height: 84px; }            /* 컵 조금 낮게 */
+ .orders .glass { height: 58px; }    /* 왼쪽 컵은 더 낮게 → 주문 칸이 넓어짐 */
+ .orders .fill img { width: 20px; height: 20px; }   /* 낮은 컵에 맞춰 재료도 작게 */
+ .orders .cups-head { margin-top: 6px; padding-top: 4px; }
+ .card { padding: 4px 7px; }
+ .panel { padding: 12px 14px; }
+ .orders .fill { --ing: 20px; }      /* 컵 안 재료 크기 */
+}
+
+/* ----- 3 노트북 화면 (세로 720px 이하): 전체를 조금 더 작게 ----- */
+@media (max-height: 720px)
+{
+ /* 개인 판 타일: 카드가 작아지면 아이콘 · 글자도 작게 */
+ .tile { font-size: 10px; gap: 1px; }
+ .tile img { width: 20px; height: 20px; }
+
+ .top { padding: 8px 24px; }
+ .brand img { width: 34px; height: 34px; }
+ .game { gap: 16px; padding: 2px 24px 12px; }
+ .orders .glass { height: 48px; }
+ .orders .fill img { width: 17px; height: 17px; }
+ .glass { height: 72px; }
+ .orders .cups-head { margin-top: 4px; padding-top: 2px; }
+ .piles { margin-top: 6px; }
+ .done-box, .trash { padding: 6px 8px; }
+
+ /* 세팅 화면: 오른쪽 칸을 조금 좁게 · 토큰 작게 */
+ .table { padding: 2px 24px 12px; }
+ .tgrid { --below: 190px; --side: clamp(150px, calc(var(--board) / 2 - 32px), 280px); }   /* 오른쪽 칸은 150px까지 좁아질 수 있음 */
+ .mid { row-gap: 8px; }
+ .mid .band { padding: 8px 14px; }
+ .mid .band b { font-size: 15px; }
+ .supply { padding: 8px; }
+ .trays { gap: 6px; }
+ .tray-box { gap: 4px; padding: 4px; }
+ .tray { gap: 2px; padding: 3px; }
+ .start-row .btn { height: 52px; }
+ .seat { padding: 10px; gap: 6px; }
+ .seat .glass { height: 54px; }
+
+ /* 게임 방법 창도 조금 작게 */
+ .help-card { padding: 18px 22px 20px; }
+ .help-head { margin-bottom: 10px; }
+ .help-grid { gap: 10px; }
+ .help-box { padding: 10px; }
+ .demo { zoom: 0.8; }   /* 움직이는 그림을 통째로 작게 */
+ .help-box p, .help-box ul { font-size: 13px; }
+
+ /* 컵 안 재료 크기 */
+ .orders .fill { --ing: 17px; }
+
+ /* 설정 창 여백을 줄여 한 화면에 */
+ .set-card { padding: 16px 20px 18px; }
+ .set-head { margin-bottom: 10px; }
+ #setBody { gap: 8px; }
+ .set-box { padding: 10px 12px; }
+ .rec div { padding: 6px 4px; }
+ .rec b { font-size: 18px; }
+}
+
+/* ----- 4 PC (가로 1025px 이상, 모든 크기) ----- */
+@media (min-width: 1025px)
+{
+ /* 글자 단계 줄(1 이동 · 2 담기 · 3 차례 끝내기) 대신 안내 칸 위 얇은 상태줄 + 제목 앞 번호
+    (글 없이 줄로만 · 전에는 노트북에서만 → 2026-10-29 모든 PC 크기로) */
+ .center { grid-template-rows: auto minmax(0, 1fr); }
+ .center .steps { display: none; }
+
+ .panel { position: relative; padding-top: 20px; }
+ .bar { position: absolute; top: 8px; left: 16px; right: 16px; display: flex; gap: 4px; }
+ .bar span { flex: 1; height: 4px; border-radius: 2px; background: rgba(0, 0, 0, 0.08); }
+ .bar span.on { background: var(--pawn-me); }
+ .bar.ai span.on { background: var(--pawn-ai); }
+
+ .panel-title i
+ {display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--pawn-me);
+  color: #fff;
+  font-style: normal;
+  font-size: 12px;
+  vertical-align: 2px;}
+
+ /* 재료판을 크게 (2026-11-10)
+    - 안내 칸: 버튼은 오른쪽 세로 3줄 · 받은 재료는 이미지 아래 이름 (11-15 되돌림)
+    - 양옆 판: 위 점수 줄과 겹치는 정보 · 처음에만 필요한 설명은 숨김 */
+
+ /* 안내 칸: 안내(왼쪽) + 버튼 세로 3줄(오른쪽, 안내 칸 높이에 맞춤) — 2026-11-15 다시 세로로 */
+ .panel { column-gap: 16px; overflow: hidden; }
+ .panel-title { align-self: auto; }
+
+ .actions
+ {justify-content: stretch;
+  flex-wrap: nowrap;}
+ .actions .btn,
+ .actions .btn.main { flex: 1; min-height: 30px; padding: 0 8px; white-space: nowrap; }
+ .actions .rush { flex: none; }
+
+ /* AI 차례: 버튼이 없으니 기록을 넓게 · 제목 아래 기록만 남은 높이 안에서 스크롤 */
+ .panel.fix { grid-template-columns: 1fr; }
+
+ /* 내 판: 싫어요 상자는 맨 위 "싫어요 n/5"와 같아서 숨김 → 처리한 주문(업그레이드에 씀)만 한 줄로 */
+ .orders.me .box-head small { display: none; }     /* "매 차례 한 단씩 ↓" */
+ .orders.me .trash { display: none; }
+ .orders.me .piles { grid-template-columns: 1fr; }
+
+ /* AI 판: 좋아요 · 싫어요 더미는 제목 옆 "러시 · 좋아요 · 싫어요"와 같아서 숨김 */
+ .orders.ai .piles { display: none; }
+ .orders.ai .card em { display: none; }   /* 좁은 AI 판: 스페셜은 노란 왼쪽 띠로 알 수 있음 */
+}
+
+/* ----- 5 PC 노트북 (세로가 짧을 때): 안내 칸 낮게 → 재료판이 커짐 ----- */
+@media (min-width: 1025px) and (max-height: 820px)
+{
+ .center { gap: 8px; }
+
+ .panel { padding: 16px 14px 10px; }
+
+ .panel-title { font-size: 17px; margin-bottom: 0; }
+
+ .panel-text { line-height: 1.4; margin-bottom: 6px; }
+ .up { padding: 6px 10px; margin-bottom: 6px; }
+ .up-btn { padding: 6px 10px; }
+ .hint { margin-top: 8px; padding: 7px 12px; }
+ .pick { padding: 5px 0 4px; }
+ .pick img { width: 22px; height: 22px; }
+}
+
+/* ----- 6 안내 칸 높이 (PC): 화면 크기마다 내용이 가장 많은 상태를 재서 맞춘 값 -----
+   가장 높은 상태는 "2 재료 담기" · 가운데가 좁을수록 글이 줄바꿈되어 높아짐
+   (기본 184px은 위 .panel에 있음) */
+@media (min-width: 1025px) and (max-height: 820px) { .panel { height: 163px; } }
+@media (min-width: 1025px) and (max-width: 1279px) { .panel { height: 240px; } }
+@media (min-width: 1025px) and (max-width: 1279px) and (max-height: 820px) { .panel { height: 216px; } }
+@media (min-width: 1025px) and (max-width: 1099px) { .panel { height: 268px; } }
+@media (min-width: 1025px) and (max-width: 1099px) and (max-height: 820px) { .panel { height: 233px; } }
+
+/* 움직임을 줄이고 싶은 사람은 그림을 멈춤 */
+@media (prefers-reduced-motion: reduce)
+{.demo * { animation: none !important; opacity: 1 !important; }}
 
 
 /* =========================================================

@@ -130,27 +130,36 @@ function bestPath(p) {
 
 /* ===== AI 차례 진행 ===== */
 
+// AI 차례는 기다리면서(await) 진행함 → 그사이 새 게임(튜토리얼 · 다시 하기)이 시작될 수 있음
+// g = 이 AI 차례가 시작된 게임. 지금 게임이 g가 아니면 옛 게임의 AI는 거기서 멈춤
+function aiGone(g) {
+  return game !== g;
+}
+
 // 낼 수 있는 주문을 모두 냄 (4단부터 위로)
-async function aiServe() {
-  const ai = game.ai;
+async function aiServe(g) {
+  const ai = g.ai;
   for (let r = 3; r >= 0; r--) {
     for (let k = ai.queue[r].length - 1; k >= 0; k--) {
       const name = ai.queue[r][k].name;
       if (serve(ai, r, k)) {
         say(`${r + 1}단 '${name}'${josa(name, '을/를', true)} 처리했어요 → 내 1단에 주문 1장`);
         await wait(800);
+        if (aiGone(g)) return;
       }
     }
   }
 }
 
 async function aiTurn() {
-  const ai = game.ai;
+  const g = game;   // 이 차례의 게임 (기다린 뒤마다 aiGone(g)로 확인)
+  const ai = g.ai;
   game.step = 1;
   game.path = [];
   game.log = [];
   draw();
   await wait(700);
+  if (aiGone(g)) return;
 
   // 0 업그레이드: 처리한 주문 3장 이상이면 안 켠 것 중 맨 앞 것
   if (ai.done >= 3 && ai.ups.length < 4) {
@@ -160,6 +169,7 @@ async function aiTurn() {
     ai.ups.push(up.key);
     say(`업그레이드 '${up.name}'${josa(up.name, '을/를', true)} 켰어요`);
     await wait(900);
+    if (aiGone(g)) return;
   }
 
   // 1 이동: 말 2개 중 하나를 골라 한 칸씩 움직이는 모습 보여주기
@@ -171,6 +181,7 @@ async function aiTurn() {
     ai.pawns[best.k] = cell;
     draw();
     await wait(450);
+    if (aiGone(g)) return;
   }
 
   // 3칸 넘게 갔으면 그만큼 러시 토큰 사용
@@ -184,6 +195,7 @@ async function aiTurn() {
   const picks = collect(path, ai);
   say(`재료 ${picks.length}개를 받았어요 ${picks.map(icon).join('')}`);
   await wait(700);
+  if (aiGone(g)) return;
 
   // 2 담기
   game.step = 2;
@@ -199,7 +211,8 @@ async function aiTurn() {
   });
 
   for (const key of picks) {
-    await aiServe();   // 완성된 컵이 있으면 먼저 주문 처리
+    await aiServe(g);   // 완성된 컵이 있으면 먼저 주문 처리
+    if (aiGone(g)) return;
     const pick = bestCup(ai, key);
     if (pick.cup >= 0) {
       ai.cups[pick.cup].push(key);
@@ -208,12 +221,14 @@ async function aiTurn() {
       say(`${icon(key)} ${josa(ITEMS[key].name, '은/는')} 쓸 곳이 없어서 버렸어요`);
     }
     await wait(500);
+    if (aiGone(g)) return;
   }
 
   // 3 처리: 낼 수 있는 주문은 모두 냄
   game.step = 3;
   draw();
-  await aiServe();
+  await aiServe(g);
+  if (aiGone(g)) return;
 
   // 4 차례 끝
   game.step = 4;
@@ -221,6 +236,7 @@ async function aiTurn() {
   if (lost) say(`4단 주문 ${lost}장이 싫어요가 됐어요`);
   else say('차례를 마쳤어요');
   await wait(900);
+  if (aiGone(g)) return;
 
   endTurn(ai);
   nextTurn();

@@ -95,11 +95,6 @@ function winRate() {
 
 /* ===== 설정 창 그리기 ===== */
 
-// 닉네임에 < > 같은 글자가 있어도 글자 그대로 보이게
-function esc(text) {
-  return text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-}
-
 function drawSet() {
   const sound = `
     <div class="set-row">
