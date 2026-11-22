@@ -61,22 +61,18 @@
     });
   }
 
-  // 구글 로그인 버튼 → 게임 화면으로
-  //   다시 온 사람: 저장된 닉네임 · 기록을 넣어 두고 → 게임 화면에서 인사
-  //   처음 온 사람: 아직 기록 없음 → 게임 화면에서 닉네임 정하기
+  // 구글 로그인 버튼 → 구글 화면 → 게임 화면으로 돌아옴
+  //   돌아온 뒤: 다시 온 사람은 인사 · 처음 온 사람은 닉네임 정하기 (settings.js의 afterLogin)
   if (googleLoginBtn) {
     googleLoginBtn.addEventListener('click', async () => {
-      if (typeof googleLogin !== 'function') return;   // Firebase를 아직 받는 중
+      if (typeof googleLogin !== 'function') return;   // Supabase를 아직 받는 중
       document.body.classList.add('logging');          // 버튼을 흐리게 + "로그인 중…"
       try {
-        const rec = await googleLogin();   // 처음 온 사람은 null
-        const saved = readSaved();
-        applyLogin(saved, rec);
-        localStorage.setItem('coffeeRush', JSON.stringify(saved));
-        sessionStorage.setItem(rec ? 'coffeeRushHi' : 'coffeeRushNew', '1');
-        goGame();
+        sessionStorage.setItem('coffeeRushLogin', '1');   // 게임 화면에 "로그인하고 왔어요" 표시
+        await googleLogin(new URL('page/game.html', location.href).href);
       } catch (e) {
-        console.log('로그인 취소 또는 실패', e);   // 창을 닫았을 때 등 → 그대로 둠
+        console.log('로그인 실패', e);
+        try { sessionStorage.removeItem('coffeeRushLogin'); } catch (e2) {}
         document.body.classList.remove('logging');
       }
     });

@@ -3,9 +3,9 @@
    - 구글 로그인: 닉네임 변경 · 내 기록(승률 · 전적) · 말 색 · 소리 · 로그아웃
    - 게스트: 소리 · "로그인하면 기록이 저장돼요" 안내
    설정과 기록은 이 브라우저에 저장됨 (localStorage)
-   로그인한 사람의 기록(닉네임 · 승 · 패 · 무)은 Firebase DB에도 저장 (firebase.js의 saveDB)
-   로그인은 메인 화면(main.js)에서 하고, 성공하면 user · 기록을 이 저장 칸에 넣어 줌
-   처음 온 사람은 닉네임 정하기 창(openWelcome), 다시 온 사람은 인사(sayHi) — click.js 맨 끝에서 부름
+   로그인한 사람의 기록(닉네임 · 승 · 패 · 무 · 말 색)은 Supabase DB에도 저장 (supabase.js)
+   구글 로그인은 페이지가 구글 화면에 갔다가 이 게임 화면으로 돌아옴 → afterLogin이 마무리
+   처음 온 사람은 닉네임 정하기 창(openWelcome), 다시 온 사람은 인사(sayHi)
    ========================================================= */
 
 
@@ -72,13 +72,24 @@ function saveRecord() {
   if (!set.user || game.recorded) return;
   game.recorded = true;   // 같은 판을 두 번 세지 않게
 
-  const win = winner();
-  if (win === 'me') set.wins += 1;
-  else if (win === 'ai') set.losses += 1;
-  else set.ties += 1;
-
+  const kind = countResult();
   saveSet();
-  saveDB(myRec());   // DB에도 저장
+  addResult(kind);   // DB에는 +1만 보냄 (다른 기기 기록을 덮어쓰지 않게)
+}
+
+// 이번 판 결과를 내 기록 숫자에 더함 → 'win' · 'loss' · 'tie'
+function countResult() {
+  const win = winner();
+  if (win === 'me') {
+    set.wins += 1;
+    return 'win';
+  }
+  if (win === 'ai') {
+    set.losses += 1;
+    return 'loss';
+  }
+  set.ties += 1;
+  return 'tie';
 }
 
 // DB에 보낼 내 기록
@@ -180,7 +191,7 @@ function changeNick() {
   set.user.nickname = text;
   nickname = text;
   saveSet();
-  saveDB(myRec());
+  saveField({ nickname: text });
   draw();        // 게임 화면의 "(닉네임) 바리스타"도 바뀜
   drawSet();
   $('nickMsg').textContent = '닉네임을 바꿨어요';
@@ -229,10 +240,13 @@ function makeUser(tutorialFirst) {
   set.losses = 0;
   set.ties = 0;
   nickname = text;
+  // 결과 창에서 로그인했으면 방금 끝낸 판이 첫 기록
+  if (game.over && !game.recorded) {
+    game.recorded = true;
+    countResult();
+  }
   saveSet();
-  // 이때 DB에 내 기록이 처음 생김 (결과 창에서 로그인했으면 방금 끝낸 판이 첫 기록 · saveRecord가 DB에도 저장)
-  if (game.over && !game.recorded) saveRecord();
-  else saveDB(myRec());
+  createUser(myRec());   // 이때 DB에 내 기록이 처음 생김
   $('hello').hidden = true;
   if (tutorialFirst) startTutorial();
   else draw();       // 게임 준비 화면의 "(닉네임) 바리스타"
@@ -240,32 +254,102 @@ function makeUser(tutorialFirst) {
 
 
 /* ===== 게임 화면에서 바로 구글 로그인 (설정 창 · 결과 창의 Google 버튼) =====
+   구글 화면에 갔다 오면 페이지가 새로 열림 → 가기 전에 지금 판을 저장하고(saveGame) 돌아와서 이어 감(restoreGame)
    다시 온 사람: 기록을 불러오고 인사 · 지금 판은 기록하지 않음 (다음 판부터 · 이긴 판만 골라 저장하는 걸 막음)
    처음 온 사람: 닉네임 정하기 창 → 지금 판이 첫 기록 (끝났으면 바로, 하는 중이면 끝날 때) */
 async function gameLogin() {
-  if (typeof googleLogin !== 'function') return;   // Firebase를 아직 받는 중
+  if (typeof googleLogin !== 'function') return;   // Supabase를 아직 받는 중
   document.body.classList.add('logging');          // 버튼을 흐리게 + "로그인 중…"
   try {
-    const rec = await googleLogin();   // 처음 온 사람은 null
-    applyLogin(set, rec);
-    saveSet();
-    applyPawn();                       // 다시 온 사람: 계정에 저장된 말 색으로
-    if (rec) {
+    saveGame();
+    sessionStorage.setItem('coffeeRushLogin', '1');
+    await googleLogin(location.href.split(/[?#]/)[0]);   // 이 게임 화면으로 돌아옴
+  } catch (e) {
+    console.log('로그인 실패', e);
+    try {
+      sessionStorage.removeItem('coffeeRushSave');
+      sessionStorage.removeItem('coffeeRushLogin');
+    } catch (e2) {}
+    document.body.classList.remove('logging');
+  }
+}
+
+// 지금 판 저장 (sessionStorage · 이 탭에서만 · 돌아와서 읽으면 바로 지움)
+// AI 차례 중이면 그 차례가 시작될 때의 판을 저장 → 돌아와서 AI 차례를 처음부터 다시
+// 튜토리얼은 이어 하지 않음 (돌아오면 게임 준비 화면)
+function saveGame() {
+  if (tut) return;
+  const aiMoving = game.turn === 'ai' && !game.table && !game.over;
+  const saved = { game: aiMoving ? aiStart : game, mode: mode };
+  sessionStorage.setItem('coffeeRushSave', JSON.stringify(saved));
+}
+
+// 저장한 판이 있으면 이어 감 (click.js에서 첫 화면을 그리기 전에 부름)
+let restored = false;   // 로그인하고 돌아와서 하던 판을 이어 가는 중인지
+function restoreGame() {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem('coffeeRushSave'));
+    sessionStorage.removeItem('coffeeRushSave');
+    if (!saved) return;
+    game = saved.game;
+    mode = saved.mode;
+    restored = true;
+  } catch (e) {}
+}
+
+
+/* ===== 게임 화면이 열릴 때 로그인 확인 (supabase.js를 다 받으면 부름) =====
+   구글 로그인하고 돌아왔으면: 다시 온 사람은 기록을 불러오고 인사 · 처음 온 사람은 닉네임 정하기
+   그냥 열었으면: DB 기록으로 맞춤 (다른 기기에서 한 판도 보이게) */
+async function afterLogin() {
+  const back = takeFlag('coffeeRushLogin');
+
+  // 로그인이 안 돼 있음 (구글 화면에서 취소 · 로그인이 풀림 · 예전 Firebase 로그인) → 게스트로
+  if (!(await loggedIn())) {
+    if (set.user) dropUser();
+    return;
+  }
+  if (back) history.replaceState(null, '', location.pathname);   // 주소에 붙은 로그인 정보 지우기
+
+  const rec = await loadRec();   // 처음 온 사람은 null
+  if (!back) {
+    if (rec) useRec(rec);
+    return;
+  }
+
+  if (rec) {
+    if (restored) {
       game.recorded = true;
       game.login = 'back';
-      nickname = set.user.nickname;
-      draw();
-      drawSet();
-      sayHi();
-    } else {
-      game.login = 'new';
-      closeSet();
-      openWelcome();
     }
-  } catch (e) {
-    console.log('로그인 취소 또는 실패', e);   // 창을 닫았을 때 등 → 그대로 둠
+    useRec(rec);
+    sayHi();
+  } else {
+    applyLogin(set, null);
+    saveSet();
+    if (restored) game.login = 'new';
+    openWelcome();
   }
-  document.body.classList.remove('logging');
+}
+
+// DB 기록을 이 브라우저에 넣고 화면에 반영
+function useRec(rec) {
+  applyLogin(set, rec);
+  saveSet();
+  applyPawn();
+  nickname = set.user.nickname;
+  draw();
+}
+
+// 이 브라우저의 로그인 표시만 지우고 게스트로 (구글 로그인이 풀려 있을 때)
+function dropUser() {
+  set.user = null;
+  set.pawn = 'red';
+  saveSet();
+  applyPawn();
+  nickname = null;
+  if (game.table) mode = 'easy';   // 게스트는 쉬움만
+  draw();
 }
 
 
@@ -313,7 +397,7 @@ $('setBody').addEventListener('click', (e) => {
   if (color) {
     set.pawn = color.dataset.pawn;
     saveSet();
-    saveDB(myRec());   // 다른 기기에서도 같은 색
+    saveField({ pawn: set.pawn });   // 다른 기기에서도 같은 색
     applyPawn();
     drawSet();
   }

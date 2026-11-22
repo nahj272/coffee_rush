@@ -340,12 +340,12 @@ document.addEventListener('keydown', (e) => {
 
 
 /* ===== 시작: 첫 화면 그리기 ===== */
+restoreGame();   // 게임 중에 구글 로그인하고 돌아왔으면 하던 판을 이어 감 (settings.js)
 draw();
+if (restored && game.turn === 'ai' && !game.table && !game.over) aiTurn();   // AI 차례였으면 그 차례를 처음부터
 
 // 메인에서 어떻게 들어왔는지에 따라 한 번만 (main.js가 남긴 표시를 읽자마자 지움 → 새로고침하면 게임 준비 화면만 나옴)
-//   [튜토리얼] · '게스트로 체험하기' → 튜토리얼 시작
-//   구글 로그인 처음 → 닉네임 정하기 창 / 다시 옴 → 인사 / 메인의 닉네임 버튼 → 설정 창
+//   [튜토리얼] · '게스트로 체험하기' → 튜토리얼 시작 / 메인의 닉네임 버튼 → 설정 창
+//   구글 로그인하고 돌아온 건 supabase.js를 받은 뒤 afterLogin이 처리 (settings.js)
 if (takeFlag('coffeeRushTut')) startTutorial();
-else if (takeFlag('coffeeRushNew')) openWelcome();
-else if (takeFlag('coffeeRushHi')) sayHi();
 else if (takeFlag('coffeeRushSet')) openSet();

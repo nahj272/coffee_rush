@@ -151,9 +151,13 @@ async function aiServe(g) {
   }
 }
 
+// AI 차례가 시작될 때의 판 (AI 차례 중에 구글 로그인하러 가면 이 판을 저장 · settings.js의 saveGame)
+let aiStart = null;
+
 async function aiTurn() {
   const g = game;   // 이 차례의 게임 (기다린 뒤마다 aiGone(g)로 확인)
   const ai = g.ai;
+  aiStart = JSON.parse(JSON.stringify(g));   // 복사본 (AI가 움직여도 안 바뀜)
   game.step = 1;
   game.path = [];
   game.log = [];
